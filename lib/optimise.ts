@@ -83,7 +83,15 @@ function eligible(line: Line, minTier: number, excluded: readonly ProviderId[]):
 
 function cheapest(line: Line, models: Model[]): Plan | null {
   const plans = models.filter((m) => !m.preview).map((m) => bestPlan(line, m));
-  return plans.length ? plans.reduce((a, b) => (b.cost < a.cost ? b : a)) : null;
+  const now = getModel(line.modelId).provider;
+  // At equal cost, staying with the current provider is less work, then more quality is better.
+  const rank = ({ setup: { model } }: Plan) => (model.provider === now ? 10 : 0) + (tierFor(model, line.task) ?? 0);
+  const isTie = (a: Plan, b: Plan) => Math.abs(a.cost - b.cost) < 0.005;
+  return plans.reduce<Plan | null>((best, plan) => {
+    if (!best) return plan;
+    if (isTie(best, plan)) return rank(plan) > rank(best) ? plan : best;
+    return plan.cost < best.cost ? plan : best;
+  }, null);
 }
 
 const setupAsIs = (line: Line): Setup => ({
@@ -141,8 +149,8 @@ function explain(line: Line, plan: Setup, savings: LeverSavings): string {
   const current = getModel(line.modelId);
   const parts: string[] = [];
   if (plan.model.id !== current.id) {
-    const need = { frontier: "a frontier", good: "a strong", cheapest: "a basic" }[line.quality];
-    parts.push(`${plan.model.name} meets ${need} tier for this task at a lower price`);
+    const need = { frontier: "frontier", good: "strong", cheapest: "basic" }[line.quality];
+    parts.push(`${plan.model.name} meets the ${need} tier for this task at a lower price`);
   }
   if (plan.route) parts.push(`${plan.route.model.name} can take the easiest ${Math.round(plan.route.share * 100)}%`);
   if (savings.batch > 0) {

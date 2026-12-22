@@ -107,6 +107,13 @@ describe("optimiseLine", () => {
     expect(r.routingWhatIf?.monthly).toBeGreaterThan(0);
   });
 
+  it("prefers the current provider when two models cost the same", () => {
+    // GPT-6 Luna and Claude Haiku 5.5 have identical prices.
+    const l = { quality: "cheapest", task: "classification", prefixShare: 0 } as const;
+    expect(optimiseLine(line({ ...l, modelId: "claude-opus-5-6" })).recommendedModelId).toBe("claude-haiku-5-5");
+    expect(optimiseLine(line({ ...l, modelId: "gpt-6.3-astra" })).recommendedModelId).toBe("gpt-6-luna");
+  });
+
   it("respects excluded providers", () => {
     const only = PROVIDER_IDS.filter((p) => p !== "openai");
     for (const l of grid.filter((g) => getModel(g.modelId).provider === "openai")) {
