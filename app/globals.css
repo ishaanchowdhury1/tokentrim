@@ -1,10 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-page: #e8eeea;
+  --color-sheet: #ffffff;
+  --color-ink: #14231c;
+  --color-muted: #4c5c54;
+  --color-rule: #c6d1ca;
+  --color-field: #7b8c83;
+  --color-save: #08693f;
+  --color-save-soft: #d8eee2;
+  --color-pen: #b92d1a;
+  --color-guess: #fdf0c4;
 }
 
-body {
-  background: #f8fafc;
-  color: #0f172a;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-save);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .sheet {
+    @apply rounded-md border border-rule bg-sheet;
+  }
+  .field {
+    @apply mt-1 block h-11 w-full rounded border border-field bg-sheet px-3 text-base text-ink;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-pen;
+  }
+  .label {
+    @apply block text-sm font-medium;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded bg-ink px-5 font-semibold text-white hover:bg-save disabled:cursor-default disabled:bg-muted;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-field bg-sheet px-4 font-medium text-ink hover:border-ink disabled:cursor-default disabled:text-muted;
+  }
+  /* The red-pen strike over the old bill. */
+  .struck {
+    background: linear-gradient(to top right, transparent 47%, var(--color-pen) 47.5%, var(--color-pen) 52.5%, transparent 53%);
+  }
 }
