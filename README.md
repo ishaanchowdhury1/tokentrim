@@ -2,7 +2,7 @@
 
 TokenTrim tells engineers and founders what their LLM API bill should be. Describe your workload in plain English and it shows which cheaper models, caching and batch prices would meet your quality bar, and what you would save. It is free, needs no login, and brings leads to Meterline (a fictional company) by finding teams with large, inefficient bills.
 
-- **Live app:** TODO(ishaan): add the Vercel URL
+- **Live app:** https://tokentrim-lyart.vercel.app
 - **Demo video:** TODO(ishaan): add the video link
 
 ![Home page](docs/home.png)
