@@ -32,10 +32,10 @@
 
 ## Day 5 — 2026-12-22
 **Hours worked:** TODO(ishaan)
-**Shipped today:** Price list for six providers, score-based tiers, cost engine, plain-English intake, results page, public reports with preview images, lead capture and rate limits, using an AI coding agent for most of the code and first drafts of the documents. 32 tests pass.
+**Shipped today:** Price list for six providers, score-based tiers, cost engine, plain-English intake, results page, public reports with preview images, lead capture and rate limits, using an AI coding agent for most of the code and first drafts of the documents. 32 tests pass. Merged in four pull requests and deployed to Vercel.
 **Learned:** Savings that add up correctly can still hide a bug. A test that checked each lever separately found routing showing a loss that caching covered up.
-**Stuck on:** No API keys yet, so intake has only been tested with fake LLM replies. Customer conversations are not done.
-**Tomorrow:** Deploy, test intake with a real key, hold customer conversations and change the product based on them.
+**Stuck on:** The live site has no database or LLM key yet. The form and results work there, but saving, sharing and plain-English intake do not. Intake has only been tested with fake LLM replies. Customer conversations are not done.
+**Tomorrow:** Connect the database and LLM, test intake with a real key, hold customer conversations and change the product based on them.
 
 ## Day 6 — 2026-12-23
 **Hours worked:** TODO(ishaan)

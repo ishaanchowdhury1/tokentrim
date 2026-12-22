@@ -1,12 +1,24 @@
 # Retro
 
-<!-- TODO(ishaan): answer in your own words, 150 to 400 words each. The notes are facts from the build to work from. Delete them before submitting. -->
+<!-- TODO(ishaan): 150 to 400 words each. Delete every comment like this one before submitting. -->
 
 ## 1. The hardest bug
 
-TODO(ishaan)
+<!-- TODO(ishaan): draft from the build record. Rerun the failing case yourself so you can explain it, then edit into your own words. -->
 
-<!-- Notes: a test over every model, task and quality combination failed with a lever at -$3.84. The totals were right. Printing the failing case showed one input: Ministral 3 3B, classification, "good enough", 80% repeated prefix. Routing had picked GPT-6 Luna by its final price after caching, but Luna costs more before caching. So routing showed a loss and caching an inflated gain. Fix in lib/optimise.ts: cheaperAsIs() now applies the same "cheaper before other levers" rule to both model choice and routing. -->
+The hardest bug was one where every total was correct.
+
+The cost engine applies four levers in order: cheaper model, routing, batch, caching. Each lever is credited with the drop in cost at its step, so the four always add up to the total. That was meant to prove there was no double-counting, and that test passed.
+
+A second test failed. It runs every combination of model, task and quality, and checks that no single lever is ever negative. Somewhere, one was at -$3.84.
+
+The totals were right, so the arithmetic was not the suspect. The question was which lever and which input. A small throwaway test printed the first failing cases, and they shared a pattern: Ministral 3 3B, classification, "good enough", with 80% of the input repeated.
+
+The cause was in routing. It chose the small model by its final price, after caching. For that input it picked GPT-6 Luna, which is cheaper than Ministral only once caching applies. So routing made the bill go up, and caching then took credit for bringing it down. A user would have seen a loss in one bar and an inflated saving in the next.
+
+The model-choice step already had a guard against this: a replacement must be cheaper before any other lever is used. The fix moved that rule into one function, `cheaperAsIs()`, that both steps now use.
+
+The lesson was that "it adds up" is a weak test. Two wrong numbers can add up to a right one.
 
 ## 2. A decision reversed
 
@@ -22,9 +34,17 @@ TODO(ishaan)
 
 ## 4. How I used AI coding tools
 
-TODO(ishaan)
+<!-- TODO(ishaan): draft from the build record. Correct anything that is not true, and complete the last paragraph. -->
 
-<!-- Notes: on 22 December Claude wrote most of the code, tests and first drafts of the documents, and looked up the prices and benchmark scores. Say this plainly; the brief allows it and asks for it. One time it was wrong: the routing bug above. Another: its first call-to-action offered "$2.91 a month off" on a $100,000 saving. Add what you checked yourself, such as opening the pricing pages. -->
+I used Claude Code, heavily. On 22 December it wrote most of the application code and tests, looked up the prices and benchmark scores, and produced first drafts of the documents, including drafts of answers in this file. Most of the build landed that day, which is why the commits are bunched together.
+
+It did not write the customer conversations, my hours in the build log or the self-ratings.
+
+Inside the product, AI is kept away from anything that has to be right. The LLM only turns a description into form fields. Code checks its output against a schema, and does not believe it when it says the user "stated" a number that is not in the text. Prices, tiers and savings are ordinary code.
+
+It was wrong more than once. The clearest case was the routing bug in question 1: its first engine showed a loss that another lever hid. A test caught that, not a read-through. Another was the sales message. On a report with about $100,000 a year in savings, its first version announced that Meterline could take "another $2.91 a month off". The arithmetic was correct and the message was absurd. It only showed up when looking at the finished page. Now the page leads with that figure only when it is at least $50.
+
+TODO(ishaan): what you checked yourself, and what you would not trust it with next time.
 
 ## 5. Self-rating
 
